@@ -55,7 +55,7 @@ export const Hero = () => {
           >
             <ImageWithFallback
               src="https://images.unsplash.com/photo-1700713041101-0b2a46417c15"
-              alt="Interior Concept"
+              alt="Interior modern, luminos, cu texturi naturale — design interior First Concept"
               className="w-full h-full object-cover"
             />
             {/* Soft overlay for texture */}
