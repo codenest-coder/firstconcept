@@ -1,5 +1,7 @@
 import { useState } from 'react';
+import type { MouseEvent } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
+import { useNavigate } from 'react-router-dom';
 import { Plus, Minus, ArrowUpRight } from 'lucide-react';
 
 const faqs = [
@@ -21,8 +23,36 @@ const faqs = [
   }
 ];
 
-export const FAQ = () => {
+type FAQProps = {
+  /**
+   * When true, shows only the first two questions with a link to the full
+   * /faq page — used on the homepage so the full list lives in one place
+   * instead of being duplicated on both pages.
+   */
+  teaser?: boolean;
+};
+
+export const FAQ = ({ teaser = false }: FAQProps) => {
+  const navigate = useNavigate();
   const [activeIndex, setActiveIndex] = useState(0);
+  const visibleFaqs = teaser ? faqs.slice(0, 2) : faqs;
+
+  // Works both when embedded on the homepage (scrolls to #contact, unchanged)
+  // and on the dedicated /faq page, which has no #contact section to scroll to.
+  const goToContact = (e: MouseEvent) => {
+    e.preventDefault();
+    const contactSection = document.getElementById('contact');
+    if (contactSection) {
+      contactSection.scrollIntoView({ behavior: 'smooth' });
+    } else {
+      navigate('/contact');
+    }
+  };
+
+  const goToFaq = (e: MouseEvent) => {
+    e.preventDefault();
+    navigate('/faq');
+  };
 
   return (
     <section id="faq" className="py-32 bg-white">
@@ -36,20 +66,32 @@ export const FAQ = () => {
               <p className="text-muted-foreground text-lg font-light leading-relaxed mb-12">
                 Claritatea este esențială pentru o colaborare reușită. Iată răspunsurile la cele mai comune întrebări.
               </p>
-              <a 
-                href="#contact" 
+              <a
+                href="#contact"
+                onClick={goToContact}
                 className="inline-flex items-center gap-4 font-sans text-[11px] uppercase tracking-widest font-bold text-primary hover:text-accent transition-colors group"
               >
                 Nu ai găsit ce căutai? Contactează-ne
                 <ArrowUpRight size={16} className="group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" />
               </a>
+
+              {teaser && (
+                <a
+                  href="/faq"
+                  onClick={goToFaq}
+                  className="flex items-center gap-4 mt-6 font-sans text-[11px] uppercase tracking-widest font-bold text-primary hover:text-accent transition-colors group"
+                >
+                  Vezi toate întrebările
+                  <ArrowUpRight size={16} className="group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" />
+                </a>
+              )}
             </div>
           </div>
-          
+
           {/* FAQ List Area */}
           <div className="lg:w-2/3">
             <div className="space-y-4">
-              {faqs.map((faq, i) => (
+              {visibleFaqs.map((faq, i) => (
                 <motion.div 
                   key={i}
                   className={`border border-border rounded-[2.5rem] overflow-hidden transition-all duration-500 ${

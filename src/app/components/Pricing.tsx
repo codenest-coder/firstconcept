@@ -1,6 +1,6 @@
-import React, { useState } from "react";
-import { motion, AnimatePresence } from "motion/react";
-import { X, ArrowRight, Briefcase, Layout } from "lucide-react";
+import { motion } from "motion/react";
+import { useNavigate } from "react-router-dom";
+import { ArrowRight, Briefcase, Layout } from "lucide-react";
 
 const detailedServices = [
   {
@@ -45,18 +45,17 @@ const detailedServices = [
   },
 ];
 
-export const Pricing = () => {
-  const [isModalOpen, setIsModalOpen] = useState(false);
+type PricingProps = {
+  /**
+   * When true, only the two summary cards are shown, with a link to the
+   * full /servicii page — used on the homepage so the full service list
+   * lives in one place instead of being duplicated on both pages.
+   */
+  teaser?: boolean;
+};
 
-  const openModal = () => {
-    setIsModalOpen(true);
-    document.body.style.overflow = "hidden";
-  };
-
-  const closeModal = () => {
-    setIsModalOpen(false);
-    document.body.style.overflow = "auto";
-  };
+export const Pricing = ({ teaser = false }: PricingProps) => {
+  const navigate = useNavigate();
 
   return (
     <section id="pricing" className="py-32 bg-[#F3EFE9]">
@@ -135,123 +134,106 @@ export const Pricing = () => {
 
           {/* CTA Card */}
           <div className="bg-primary text-primary-foreground p-12 rounded-[3rem] shadow-xl flex flex-col justify-center items-center text-center">
-            <h4 className="text-2xl font-serif mb-6 leading-tight">
-              Vrei să vezi lista completă de servicii?
-            </h4>
-            <p className="text-white/70 text-sm mb-12 font-light leading-relaxed">
-              Descoperă opțiunile disponibile și ce include fiecare serviciu.
-              Pentru o estimare personalizată, discutăm pe scurt despre spațiul
-              tău și obiective.
-            </p>
-            <button
-              onClick={openModal}
-              className="px-10 py-5 bg-accent text-white font-sans uppercase tracking-[0.2em] text-[10px] font-bold rounded-full hover:bg-white hover:text-primary transition-all duration-300"
-            >
-              Vezi Lista de Servicii
-            </button>
+            {teaser ? (
+              <>
+                <h4 className="text-2xl font-serif mb-6 leading-tight">
+                  Vrei să vezi lista completă de servicii?
+                </h4>
+                <p className="text-white/70 text-sm mb-12 font-light leading-relaxed">
+                  Descoperă opțiunile disponibile și ce include fiecare serviciu.
+                  Pentru o estimare personalizată, discutăm pe scurt despre spațiul
+                  tău și obiective.
+                </p>
+                <button
+                  onClick={() => navigate("/servicii")}
+                  className="px-10 py-5 bg-accent text-white font-sans uppercase tracking-[0.2em] text-[10px] font-bold rounded-full hover:bg-white hover:text-primary transition-all duration-300"
+                >
+                  Vezi Lista de Servicii
+                </button>
+              </>
+            ) : (
+              <>
+                <h4 className="text-2xl font-serif mb-6 leading-tight">
+                  Pregătit să începem?
+                </h4>
+                <p className="text-white/70 text-sm mb-12 font-light leading-relaxed">
+                  Prima sesiune de consultanță (discovery call) de 15 minute
+                  este întotdeauna gratuită. Hai să vorbim despre spațiul tău.
+                </p>
+                <button
+                  onClick={() => navigate("/contact")}
+                  className="px-10 py-5 bg-accent text-white font-sans uppercase tracking-[0.2em] text-[10px] font-bold rounded-full hover:bg-white hover:text-primary transition-all duration-300"
+                >
+                  Hai Să Discutăm
+                </button>
+              </>
+            )}
           </div>
         </div>
-      </div>
 
-      {/* Structured Modal for Services */}
-      <AnimatePresence>
-        {isModalOpen && (
-          <>
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={closeModal}
-              className="fixed inset-0 bg-primary/40 backdrop-blur-md z-[110]"
-            />
-            <motion.div
-              initial={{ x: "100%" }}
-              animate={{ x: 0 }}
-              exit={{ x: "100%" }}
-              transition={{ type: "spring", damping: 30, stiffness: 300 }}
-              className="fixed top-0 right-0 bottom-0 w-full max-w-2xl bg-white z-[120] shadow-2xl overflow-y-auto"
-            >
-              <div className="p-10 md:p-16">
-                <div className="flex justify-between items-center mb-16">
-                  <LogoMinimal />
-                  <button
-                    onClick={closeModal}
-                    className="p-4 hover:bg-muted rounded-full transition-colors"
-                  >
-                    <X size={24} />
-                  </button>
-                </div>
+        {/* Detailed service list — only on the dedicated /servicii page, so
+            it's not duplicated content sitting on the homepage as well. */}
+        {!teaser && (
+          <div className="mt-32">
+            <div className="max-w-3xl mx-auto mb-20 text-center">
+              <span className="text-accent font-sans text-[10px] uppercase tracking-[0.4em] font-bold mb-4 block">
+                Listă Servicii
+              </span>
+              <h2 className="mb-6 leading-tight">
+                Servicii pentru <br className="hidden sm:block" />
+                <span className="italic font-normal">spațiul tău</span>.
+              </h2>
+              <p className="text-muted-foreground font-light text-lg max-w-2xl mx-auto">
+                Mai jos găsești structura serviciilor noastre și ce include
+                fiecare opțiune. Pentru o estimare personalizată, te invităm
+                la o primă discuție gratuită.
+              </p>
+            </div>
 
-                <div className="mb-20">
-                  <span className="text-accent font-sans text-[10px] uppercase tracking-[0.4em] font-bold mb-4 block">
-                    Listă Servicii
-                  </span>
-                  <h2 className="text-5xl mb-6">
-                    Servicii pentru <br />
-                    <span className="italic font-normal">spațiul tău</span>.
-                  </h2>
-                  <p className="text-muted-foreground font-light text-lg">
-                    Mai jos găsești structura serviciilor noastre și ce include
-                    fiecare opțiune. Pentru o estimare personalizată, te invităm
-                    la o primă discuție gratuită.
+            <div className="max-w-3xl mx-auto bg-white rounded-[3rem] shadow-sm border border-black/5 p-10 md:p-16">
+              <div className="space-y-24">
+                {detailedServices.map((cat, i) => (
+                  <div key={i} className="space-y-10">
+                    <h4 className="font-serif text-2xl border-b border-border pb-6 flex items-center justify-between italic">
+                      {cat.category}
+                      <ArrowRight size={18} className="text-accent" />
+                    </h4>
+
+                    <div className="space-y-12">
+                      {cat.items.map((item, j) => (
+                        <div key={j} className="group">
+                          <div className="flex justify-between items-end mb-4">
+                            <h5 className="font-serif text-xl group-hover:text-accent transition-colors">
+                              {item.name}
+                            </h5>
+                          </div>
+                          <p className="text-muted-foreground text-sm font-light leading-relaxed max-w-md">
+                            {item.detail}
+                          </p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              <div className="mt-24 pt-12 border-t border-border">
+                <div className="bg-[#F3EFE9] p-10 rounded-[2.5rem]">
+                  <h5 className="font-serif text-xl mb-4 italic">
+                    Notă importantă
+                  </h5>
+                  <p className="text-muted-foreground text-sm font-light leading-relaxed">
+                    Livrabilele pot varia în funcție de complexitatea tehnică
+                    a spațiului și de nivelul de detaliere (randări, planuri,
+                    număr de iterații). Prima sesiune de consultanță
+                    (discovery call) de 15 minute este întotdeauna gratuită.
                   </p>
                 </div>
-
-                <div className="space-y-24">
-                  {detailedServices.map((cat, i) => (
-                    <div key={i} className="space-y-10">
-                      <h4 className="font-serif text-2xl border-b border-border pb-6 flex items-center justify-between italic">
-                        {cat.category}
-                        <ArrowRight size={18} className="text-accent" />
-                      </h4>
-
-                      <div className="space-y-12">
-                        {cat.items.map((item, j) => (
-                          <div key={j} className="group">
-                            <div className="flex justify-between items-end mb-4">
-                              <h5 className="font-serif text-xl group-hover:text-accent transition-colors">
-                                {item.name}
-                              </h5>
-                            </div>
-                            <p className="text-muted-foreground text-sm font-light leading-relaxed max-w-md">
-                              {item.detail}
-                            </p>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-
-                <div className="mt-24 pt-12 border-t border-border">
-                  <div className="bg-[#F3EFE9] p-10 rounded-[2.5rem]">
-                    <h5 className="font-serif text-xl mb-4 italic">
-                      Notă importantă
-                    </h5>
-                    <p className="text-muted-foreground text-sm font-light leading-relaxed">
-                      Livrabilele pot varia în funcție de complexitatea tehnică
-                      a spațiului și de nivelul de detaliere (randări, planuri,
-                      număr de iterații). Prima sesiune de consultanță
-                      (discovery call) de 15 minute este întotdeauna gratuită.
-                    </p>
-                  </div>
-                </div>
               </div>
-            </motion.div>
-          </>
+            </div>
+          </div>
         )}
-      </AnimatePresence>
+      </div>
     </section>
   );
 };
-
-const LogoMinimal = () => (
-  <div className="flex flex-col leading-none">
-    <span className="font-serif text-xl tracking-tight font-semibold">
-      First<span className="italic font-normal text-accent">Concept</span>
-    </span>
-    <span className="font-sans text-[7px] uppercase tracking-[0.4em] text-muted-foreground mt-1">
-      Services Guide
-    </span>
-  </div>
-);

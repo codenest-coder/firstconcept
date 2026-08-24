@@ -1,14 +1,18 @@
 import { useState, useCallback, useEffect, useMemo } from "react";
 import { motion, AnimatePresence } from "motion/react";
+import { useNavigate, useParams } from "react-router-dom";
 import useEmblaCarousel from "embla-carousel-react";
 import Autoplay from "embla-carousel-autoplay";
 import { ImageWithFallback } from "@/app/components/figma/ImageWithFallback";
+import { slugify } from "@/app/lib/slug";
+import { useSEO } from "@/app/hooks/useSEO";
 import {
   X,
   ChevronLeft,
   ChevronRight,
   Maximize2,
   ArrowRight,
+  ArrowUpRight,
 } from "lucide-react";
 
 type Project = {
@@ -26,7 +30,27 @@ type ApiResponse = {
   projects: Project[];
 };
 
-export const Gallery = () => {
+type GalleryProps = {
+  /**
+   * When true, Gallery drives (and reads from) the URL: opening a project
+   * pushes /portofoliu/:slug and the page can be deep-linked directly.
+   * Left false (default) on the homepage, where the gallery keeps its
+   * original in-page-only modal behavior, unchanged.
+   */
+  routed?: boolean;
+  /**
+   * When true, only a short preview of the portfolio is shown (a few
+   * projects) with a link to the full /portofoliu page — used on the
+   * homepage so the full project list lives in one place instead of being
+   * duplicated on both the homepage and the dedicated portfolio page.
+   */
+  teaser?: boolean;
+};
+
+export const Gallery = ({ routed = false, teaser = false }: GalleryProps) => {
+  const navigate = useNavigate();
+  const params = useParams<{ slug?: string }>();
+
   const [projects, setProjects] = useState<Project[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -125,16 +149,65 @@ export const Gallery = () => {
     setSelectedProject(project);
     setActiveImage(0);
     document.body.style.overflow = "hidden";
+    if (routed) navigate(`/portofoliu/${slugify(project.title)}`);
   };
 
-  const closeProject = () => {
+  const resetModalState = () => {
     setSelectedProject(null);
     document.body.style.overflow = "auto";
   };
 
+  const closeProject = () => {
+    resetModalState();
+    if (routed) navigate("/portofoliu");
+  };
+
+  // When routed, let the URL be the source of truth: opening
+  // /portofoliu/:slug directly (a shared link, or a search result) should
+  // open the matching project exactly as if it had been clicked.
+  useEffect(() => {
+    if (!routed || loading) return;
+
+    const slug = params.slug;
+    if (!slug) {
+      setSelectedProject(null);
+      document.body.style.overflow = "auto";
+      return;
+    }
+
+    const match = projects.find((p) => slugify(p.title) === slug);
+    if (match) {
+      setSelectedProject(match);
+      setActiveImage(0);
+      document.body.style.overflow = "hidden";
+    }
+  }, [routed, loading, params.slug, projects]);
+
+  useSEO(
+    routed
+      ? selectedProject
+        ? {
+            title: `${selectedProject.title} — Portofoliu First Concept`,
+            description: selectedProject.description,
+            path: `/portofoliu/${slugify(selectedProject.title)}`,
+          }
+        : {
+            title: "Portofoliu — Proiecte Design Interior Rezidențial & Comercial | First Concept",
+            description:
+              "Vezi proiecte finalizate de First Concept: apartamente, case, spații comerciale și birouri, cu concept, randări și execuție.",
+            path: "/portofoliu",
+          }
+      : null,
+  );
+
   const modalGallery = useMemo(
     () => selectedProject?.gallery ?? [],
     [selectedProject],
+  );
+
+  const displayProjects = useMemo(
+    () => (teaser ? projects.slice(0, 2) : projects),
+    [teaser, projects],
   );
 
   return (
@@ -154,6 +227,19 @@ export const Gallery = () => {
               volum, cu accent pe crearea unor experiențe autentice și
               memorabile.
             </p>
+
+            {teaser && (
+              <button
+                onClick={() => navigate("/portofoliu")}
+                className="inline-flex items-center gap-3 mt-8 font-sans text-[11px] uppercase tracking-widest font-bold text-primary hover:text-accent transition-colors group"
+              >
+                Vezi tot portofoliul
+                <ArrowUpRight
+                  size={16}
+                  className="group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform"
+                />
+              </button>
+            )}
           </div>
 
           <div className="flex gap-4">
@@ -186,7 +272,7 @@ export const Gallery = () => {
         <div className="embla__container flex gap-8">
           {loading && (
             <>
-              {[0, 1, 2, 3].map((i) => (
+              {(teaser ? [0, 1] : [0, 1, 2, 3]).map((i) => (
                 <div
                   key={i}
                   className="embla__slide flex-[0_0_85%] md:flex-[0_0_33.33%] lg:flex-[0_0_25%] min-w-0"
@@ -218,7 +304,7 @@ export const Gallery = () => {
 
           {!loading &&
             !error &&
-            projects.map((project) => (
+            displayProjects.map((project) => (
               <div
                 key={project.id}
                 className="embla__slide flex-[0_0_85%] md:flex-[0_0_33.33%] lg:flex-[0_0_25%] min-w-0"
@@ -401,10 +487,13 @@ export const Gallery = () => {
                     } catch {
                       // ignore storage errors
                     }
-                    closeProject();
-                    document
-                      .getElementById("contact")
-                      ?.scrollIntoView({ behavior: "smooth" });
+                    resetModalState();
+                    const contactSection = document.getElementById("contact");
+                    if (contactSection) {
+                      contactSection.scrollIntoView({ behavior: "smooth" });
+                    } else {
+                      navigate("/contact");
+                    }
                   }}
                 >
                   Vreau un proiect similar

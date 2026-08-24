@@ -1,5 +1,6 @@
 import { motion } from 'motion/react';
-import { Quote, Leaf, Sparkles, Users } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { Quote, Leaf, Sparkles, Users, ArrowUpRight } from 'lucide-react';
 
 const principles = [
   {
@@ -19,7 +20,18 @@ const principles = [
   },
 ];
 
-export const About = () => {
+type AboutProps = {
+  /**
+   * When true, shows a shorter intro (one paragraph instead of two) with a
+   * link to the full /despre page — used on the homepage so the full story
+   * lives in one place instead of being duplicated on both pages.
+   */
+  teaser?: boolean;
+};
+
+export const About = ({ teaser = false }: AboutProps) => {
+  const navigate = useNavigate();
+
   return (
     <section id="about" className="py-32 bg-[#FCFAF7] overflow-hidden">
       <div className="container mx-auto px-6">
@@ -69,9 +81,20 @@ export const About = () => {
               <p className="text-muted-foreground leading-relaxed">
                 Cu o experiență de peste 8 ani și 150 de proiecte finalizate cu succes, am învățat că un design reușit nu este cel care urmează orbește tendințele, ci cel care reflectă personalitatea celor care îl locuiesc.
               </p>
-              <p className="text-muted-foreground leading-relaxed">
-                Fiecare proiect "First Concept" este o colaborare strânsă, unde ideile tale prind contur tehnic și estetic, transformând o simplă locuință în "acasă".
-              </p>
+              {!teaser && (
+                <p className="text-muted-foreground leading-relaxed">
+                  Fiecare proiect "First Concept" este o colaborare strânsă, unde ideile tale prind contur tehnic și estetic, transformând o simplă locuință în "acasă".
+                </p>
+              )}
+              {teaser && (
+                <button
+                  onClick={() => navigate('/despre')}
+                  className="inline-flex items-center gap-3 font-sans text-[11px] uppercase tracking-widest font-bold text-primary hover:text-accent transition-colors group"
+                >
+                  Citește povestea completă
+                  <ArrowUpRight size={16} className="group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" />
+                </button>
+              )}
             </div>
 
             <div className="grid grid-cols-2 gap-12 pt-8">

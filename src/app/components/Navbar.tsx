@@ -1,9 +1,12 @@
 import { useState, useEffect } from 'react';
+import type { MouseEvent } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
+import { useNavigate } from 'react-router-dom';
 import { Menu, X } from 'lucide-react';
 import { Logo } from '@/app/components/Logo';
 
 export const Navbar = () => {
+  const navigate = useNavigate();
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
@@ -13,11 +16,35 @@ export const Navbar = () => {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
+  // Same behavior as before the routes existed: if the section is already
+  // present on the current page (true on the homepage, which still renders
+  // every section), smooth-scroll to it exactly like the old #anchor links
+  // did. Otherwise (browsing a dedicated page like /portofoliu) it navigates
+  // to that section's own route instead. Keeps the <motion.a> markup as-is.
+  const goTo = (path: string, anchorId: string) => (e: MouseEvent) => {
+    e.preventDefault();
+    const section = document.getElementById(anchorId);
+    if (section) {
+      section.scrollIntoView({ behavior: 'smooth' });
+    } else {
+      navigate(path);
+    }
+  };
+
+  const goHome = (e: MouseEvent) => {
+    e.preventDefault();
+    if (window.location.pathname === '/') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else {
+      navigate('/');
+    }
+  };
+
   const navLinks = [
-    { name: 'Proiecte', href: '#gallery' },
-    { name: 'Despre', href: '#about' },
-    { name: 'Servicii', href: '#pricing' },
-    { name: 'Întrebări', href: '#faq' },
+    { name: 'Proiecte', href: '/portofoliu', anchor: 'gallery' },
+    { name: 'Despre', href: '/despre', anchor: 'about' },
+    { name: 'Servicii', href: '/servicii', anchor: 'pricing' },
+    { name: 'Întrebări', href: '/faq', anchor: 'faq' },
   ];
 
   const containerVariants = {
@@ -53,7 +80,7 @@ export const Navbar = () => {
             : 'bg-transparent'
         }`}
       >
-        <motion.a variants={itemVariants} href="#" className="hover:opacity-80 transition-opacity scale-90 md:scale-100 origin-left">
+        <motion.a variants={itemVariants} href="/" onClick={goHome} className="hover:opacity-80 transition-opacity scale-90 md:scale-100 origin-left">
           <Logo />
         </motion.a>
 
@@ -63,6 +90,7 @@ export const Navbar = () => {
             <motion.a
               key={link.name}
               href={link.href}
+              onClick={goTo(link.href, link.anchor)}
               variants={itemVariants}
               className="relative font-sans text-[11px] uppercase tracking-[0.2em] font-medium hover:text-accent transition-colors group py-1"
             >
@@ -72,7 +100,8 @@ export const Navbar = () => {
           ))}
           <motion.a
             variants={itemVariants}
-            href="#contact"
+            href="/contact"
+            onClick={goTo('/contact', 'contact')}
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
             className="px-8 py-3 bg-primary text-primary-foreground text-[10px] uppercase tracking-[0.2em] font-bold hover:bg-accent transition-all duration-300 rounded-full shadow-lg hover:shadow-accent/20"
@@ -109,18 +138,24 @@ export const Navbar = () => {
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ delay: idx * 0.1 }}
                 className="font-serif text-3xl hover:text-accent transition-colors"
-                onClick={() => setIsOpen(false)}
+                onClick={(e) => {
+                  goTo(link.href, link.anchor)(e);
+                  setIsOpen(false);
+                }}
               >
                 {link.name}
               </motion.a>
             ))}
             <motion.a
-              href="#contact"
+              href="/contact"
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.4 }}
               className="w-full py-5 bg-primary text-primary-foreground text-center font-sans text-xs uppercase tracking-widest font-bold rounded-full shadow-xl"
-              onClick={() => setIsOpen(false)}
+              onClick={(e) => {
+                goTo('/contact', 'contact')(e);
+                setIsOpen(false);
+              }}
             >
               Hai să discutăm
             </motion.a>
