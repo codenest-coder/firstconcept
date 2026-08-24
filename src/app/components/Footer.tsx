@@ -1,6 +1,6 @@
 import React from "react";
 import { Logo } from "@/app/components/Logo";
-import { Instagram, Facebook, Linkedin, ArrowUp } from "lucide-react";
+import { Instagram, Facebook, ArrowUp } from "lucide-react";
 import { PrivacyPolicyDialog } from '@/app/components/PrivacyPolicyDialog';
 
 export const Footer = () => {
@@ -19,22 +19,20 @@ export const Footer = () => {
 
           <div className="flex gap-10">
             <a
-              href="#"
+              href="https://www.instagram.com/firstconceptinterior/"
+              target="_blank"
+              rel="noopener noreferrer"
               className="text-muted-foreground hover:text-accent transition-colors"
             >
               <Instagram size={20} />
             </a>
             <a
-              href="#"
+              href="https://www.facebook.com/firstconceptinterior/"
+              target="_blank"
+              rel="noopener noreferrer"
               className="text-muted-foreground hover:text-accent transition-colors"
             >
               <Facebook size={20} />
-            </a>
-            <a
-              href="#"
-              className="text-muted-foreground hover:text-accent transition-colors"
-            >
-              <Linkedin size={20} />
             </a>
           </div>
 

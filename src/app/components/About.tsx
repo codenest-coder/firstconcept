@@ -1,5 +1,23 @@
 import { motion } from 'motion/react';
-import { ImageWithFallback } from '@/app/components/figma/ImageWithFallback';
+import { Quote, Leaf, Sparkles, Users } from 'lucide-react';
+
+const principles = [
+  {
+    icon: Leaf,
+    title: 'Naturalețe',
+    description: 'Materiale calde, texturi autentice și palete alese cu grijă, care îmbătrânesc frumos.',
+  },
+  {
+    icon: Sparkles,
+    title: 'Atenție la detaliu',
+    description: 'Fiecare element are un rol în poveste — nimic nu este lăsat la întâmplare.',
+  },
+  {
+    icon: Users,
+    title: 'Colaborare reală',
+    description: 'Proiectul tău prinde contur alături de tine, pas cu pas, de la concept la finisaj.',
+  },
+];
 
 export const About = () => {
   return (
@@ -7,18 +25,31 @@ export const About = () => {
       <div className="container mx-auto px-6">
         <div className="grid lg:grid-cols-2 gap-24 items-center">
           <div className="relative order-2 lg:order-1">
-            <motion.div 
+            <motion.div
               initial={{ opacity: 0, scale: 0.95 }}
               whileInView={{ opacity: 1, scale: 1 }}
               viewport={{ once: true }}
               transition={{ duration: 1.2 }}
-              className="relative z-10 aspect-[4/5] overflow-hidden rounded-[3rem] shadow-2xl"
+              className="relative z-10 bg-white rounded-[3rem] shadow-2xl border border-black/5 p-10 md:p-14 space-y-10 overflow-hidden"
             >
-              <ImageWithFallback 
-                src="https://images.unsplash.com/photo-1594744803329-e58b31de8bf5" 
-                alt="Anca - Founder First Concept" 
-                className="w-full h-full object-cover"
-              />
+              <Quote size={40} className="text-accent/25" />
+              <p className="font-serif italic text-2xl md:text-3xl text-primary leading-snug">
+                Fiecare detaliu contează. Împreună transformăm o idee într-un loc care spune povestea ta.
+              </p>
+              <div className="w-16 h-px bg-border" />
+              <div className="space-y-8">
+                {principles.map((item, index) => (
+                  <div key={index} className="flex items-start gap-6">
+                    <div className="w-12 h-12 rounded-2xl bg-accent/5 border border-border flex items-center justify-center shrink-0">
+                      <item.icon size={18} className="text-accent" />
+                    </div>
+                    <div>
+                      <p className="font-serif text-lg text-primary mb-1">{item.title}</p>
+                      <p className="text-sm text-muted-foreground leading-relaxed">{item.description}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
             </motion.div>
             {/* Background elements */}
             <div className="absolute -top-12 -right-12 w-1/2 h-1/2 bg-accent/10 rounded-full blur-3xl -z-0" />

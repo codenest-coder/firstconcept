@@ -1,6 +1,6 @@
 import React, { useEffect } from "react";
 import { motion } from "motion/react";
-import { Mail, Phone, Instagram, Facebook, Send, MapPin } from "lucide-react";
+import { Mail, Phone, Send, MapPin } from "lucide-react";
 import { toast } from "sonner";
 
 export const Contact = () => {
@@ -157,8 +157,8 @@ export const Contact = () => {
                   {
                     icon: Phone,
                     label: "Telefon",
-                    value: "+40 722 000 000",
-                    href: "tel:+40722000000",
+                    value: "+40 740 931 969",
+                    href: "tel:+40740931969",
                   },
                   {
                     icon: MapPin,
@@ -189,21 +189,6 @@ export const Contact = () => {
                         {item.value}
                       </p>
                     </div>
-                  </motion.a>
-                ))}
-              </div>
-
-              <div className="flex gap-4 pt-4">
-                {[Instagram, Facebook].map((Icon, i) => (
-                  <motion.a
-                    key={i}
-                    href="#"
-                    initial={{ opacity: 0, scale: 0.8 }}
-                    whileInView={{ opacity: 1, scale: 1 }}
-                    transition={{ delay: 0.6 + i * 0.1 }}
-                    className="w-12 h-12 rounded-full border border-border flex items-center justify-center hover:border-accent hover:text-accent transition-all duration-300"
-                  >
-                    <Icon size={18} />
                   </motion.a>
                 ))}
               </div>
